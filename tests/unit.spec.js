@@ -99,7 +99,7 @@ test('Scan calls getUserMedia with the rear camera and stays off the form', asyn
   await expect(page.locator('#camView')).toBeVisible();
   await expect(page.locator('#formView')).toBeHidden();
   await expect(page.locator('#camVideo')).toBeVisible();
-  await expect(page.locator('#camNote')).toContainText("can't read the box");
+  await expect(page.locator('#camNote')).toContainText('choose a photo');
   const calls = await page.evaluate(() => window.__gumCalls);
   expect(calls).toHaveLength(1);
   expect(calls[0].video.facingMode).toBe('environment');
@@ -107,7 +107,7 @@ test('Scan calls getUserMedia with the rear camera and stays off the form', asyn
   await page.locator('#camShot').click();
   await expect(page.locator('#formView')).toBeVisible();
   await expect(page.locator('#camView')).toBeHidden();
-  await expect(page.locator('#formStatus')).toContainText("can't read the box");
+  await expect(page.locator('#formStatus')).toContainText('Choose a photo');
   await expect(page.locator('#fName')).toHaveValue('');
 });
 
