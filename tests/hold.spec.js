@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { crosshairInFrame, phoneContext, setDistance } from './helpers.js';
+import { crosshairInFrame, phoneContext, pickAmmo, setDistance } from './helpers.js';
 
 // The aim picture is 150 units tall at 4.5 units per inch.
 const REAL_IN = 150 / 4.5;
@@ -24,7 +24,7 @@ test('the crosshair keeps rising with the hold out to max range', async ({ brows
     await page.goto('/');
     if (await page.locator('#welcome').isHidden()) await page.locator('#tabHome').click();
     await page.locator('[data-target="deer"]').click();
-    await page.locator(`[data-ammo="${ammo}"]`).click();
+    await pickAmmo(page, ammo);
     await page.locator('#goBtn').click();
     await expect(page.locator('#mainView')).toBeVisible();
     for (const target of ['deer', 'bullseye']) {
