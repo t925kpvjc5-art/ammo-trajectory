@@ -138,17 +138,13 @@ test('a denied camera shows a short message and the manual path', async ({ page 
   await expect(page.locator('#formView')).toBeVisible();
 });
 
-const ESTIMATE = /Estimate\. Assumes [\d.]+ in sight height and the zero shown\. Confirm your zero at the range\./;
-
 test('long-range crosshair stays inside the deer picture', async ({ browser }) => {
   for (const [, width, height] of PHONES) {
     const context = await phoneContext(browser, width, height);
     const page = await context.newPage();
     await openLoad(page, 'copper');
-    await expect(page.locator('#aimCaption')).toHaveText(ESTIMATE);
-    await expect(page.locator('#aimCaption')).toContainText('1.5 in sight height');
-    const caption = await page.locator('#aimCaption').boundingBox();
-    expect(caption.y + caption.height).toBeLessThanOrEqual(height + 1);
+    await expect(page.locator('#aimCaption')).toHaveText('');
+    await expect(page.locator('#infoLine')).toContainText('.308 Win 150 gr Winchester Copper Impact');
     await expectAimFits(page);
     await setDistance(page, 400);
     expect(await crosshairInFrame(page)).toBe(true);
@@ -229,18 +225,20 @@ test('tabs open the right screen and keep wind, distance, and facing', async ({ 
   await setWind(page, 10, 270);
   await page.locator('#tabBull').click();
   await expect(page.locator('#mainView')).toBeVisible();
-  await expect(page.locator('#aimCaption')).toContainText('NRA B-8');
+  await expect(page.locator('#aimCaption')).toHaveText('');
+  await expect(page.locator('#infoLine')).toContainText('5.56mm M193');
   await expect(page.locator('#readout')).toHaveText('200.0 yards');
   await expect(page.locator('#windChip')).toHaveText('10 mph from W');
   await expect(page.locator('#dialReadout')).toHaveText('Facing 0° N');
   await expect(page.locator('#tabBull')).toHaveAttribute('aria-current', 'page');
   await page.locator('#tabDeer').click();
-  await expect(page.locator('#aimCaption')).not.toContainText('NRA');
+  await expect(page.locator('#aimCaption')).toHaveText('');
   await expect(page.locator('#readout')).toHaveText('200.0 yards');
   await expect(page.locator('#windChip')).toHaveText('10 mph from W');
   await expect(page.locator('#tabDeer')).toHaveAttribute('aria-current', 'page');
   await page.locator('#tabHome').click();
   await expect(page.locator('#welcome')).toBeVisible();
+  await expect(page.locator('#zeroNote')).toContainText('Confirm the 200 yd zero');
   await expect(page.locator('#tabHome')).toHaveAttribute('aria-current', 'page');
   await expect(page.locator('[data-ammo="m193"]')).toHaveClass(/selected/);
   await page.locator('#tabAdd').click();
@@ -257,16 +255,14 @@ test('deleting a custom load asks first', async ({ page }) => {
   await page.locator('#addAmmo').click();
   await page.locator('#welcomeManual').click();
   await page.locator('#fName').fill('Test 150 gr');
-  await page.locator('#fFirearm').selectOption('rifle');
-  await page.locator('#fWeight').fill('150');
   await page.locator('#fVelocity').fill('2700');
   await page.locator('#fBc').fill('0.4');
   await page.locator('#fModel').selectOption('G1');
   await page.locator('#fZero').fill('100');
-  await page.locator('#fSight').fill('2');
   await page.locator('#formGo').click();
   await page.locator('#goBtn').click();
-  await expect(page.locator('#aimCaption')).toHaveText('Estimate. Assumes 2 in sight height and the zero shown. Confirm your zero at the range.');
+  await expect(page.locator('#aimCaption')).toHaveText('');
+  await expect(page.locator('#infoLine')).toContainText('Test 150 gr');
   await page.locator('#tabHome').click();
   const del = page.locator('[data-delete]');
   await del.click();
@@ -282,19 +278,18 @@ test('the load form shows only fields that fit', async ({ page }) => {
   await page.locator('[data-ammo="copper"]').click();
   await page.locator('#editBtn').click();
   await expect(page.locator('#fName')).toHaveValue('.308 Win 150 gr Winchester Copper Impact');
-  await expect(page.locator('[data-badge="caliber"]')).toHaveText('');
-  await expect(page.locator('[data-badge="weight"]')).toHaveText('manufacturer data');
+  await expect(page.locator('#fVelocity')).toHaveValue('2810');
+  await expect(page.locator('#fBc')).toHaveValue('0.387');
+  await expect(page.locator('#fModel')).toHaveValue('G1');
+  await expect(page.locator('#fZero')).toHaveValue('200');
+  await expect(page.locator('#fSight')).toHaveCount(0);
   await expect(page.locator('#fWind')).toHaveCount(0);
-  await expect(page.locator('label.shot-only')).toHaveCount(3);
-  for (const label of await page.locator('label.shot-only').all()) await expect(label).toBeHidden();
   const order = await page.evaluate(() => {
     const err = document.getElementById('formError');
     const name = document.getElementById('fName');
     return !!(err.compareDocumentPosition(name) & Node.DOCUMENT_POSITION_FOLLOWING);
   });
   expect(order).toBe(true);
-  await page.locator('#fFirearm').selectOption('shotgun');
-  await expect(page.locator('label.shot-only').first()).toBeVisible();
   await page.locator('#formBack').click();
   await page.locator('#addAmmo').click();
   await page.locator('#welcomeManual').click();
@@ -305,7 +300,7 @@ test('the load form shows only fields that fit', async ({ page }) => {
   expect(errorBox.y).toBeLessThan(nameBox.y);
 });
 
-test('the load form scrolls to Sight height on short phones', async ({ browser }) => {
+test('the load form scrolls its last field clear on short phones', async ({ browser }) => {
   fs.mkdirSync('/opt/cursor/artifacts', { recursive: true });
   for (const [name, width, height] of [['w320', 320, 568], ['iphone_se', 375, 548]]) {
     const context = await phoneContext(browser, width, height);
@@ -324,19 +319,11 @@ test('the load form scrolls to Sight height on short phones', async ({ browser }
     });
     expect(scrolling.overflowY).toBe('auto');
     expect(scrolling.overscroll === 'contain' || scrolling.overscroll === '').toBe(true);
-    expect(scrolling.canScroll).toBe(true);
     await expect(page.locator('#formBack')).toBeVisible();
-    const sight = page.locator('#fSight');
-    const before = await sight.evaluate((el) => {
-      const row = el.closest('label').getBoundingClientRect();
-      const box = document.getElementById('formView').getBoundingClientRect();
-      return row.top >= box.top && row.bottom <= box.bottom;
-    });
-    expect(before).toBe(false);
     await page.screenshot({ path: `/opt/cursor/artifacts/${name}_add_top.png` });
     await form.evaluate((el) => { el.scrollTop = el.scrollHeight; });
     const placed = await page.evaluate(() => {
-      const row = document.getElementById('fSight').closest('label').getBoundingClientRect();
+      const row = document.getElementById('fZero').closest('label').getBoundingClientRect();
       const go = document.getElementById('formGo').getBoundingClientRect();
       const back = document.getElementById('formBack').getBoundingClientRect();
       const formBox = document.getElementById('formView').getBoundingClientRect();
