@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="North Hold">
+  <rect width="256" height="256" rx="56" fill="#111"/>
+  <circle cx="128" cy="128" r="78" fill="#1c1c1c" stroke="#444" stroke-width="4"/>
+  <g fill="#888" font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" text-anchor="middle">
+    <text x="128" y="68">N</text>
+    <text x="196" y="133">E</text>
+    <text x="128" y="202">S</text>
+    <text x="60" y="133">W</text>
+  </g>
+  <polygon points="128,78 120,132 136,132" fill="#ffb74d"/>
+  <path d="M128 112 V144 M112 128 H144" fill="none" stroke="#ff4444" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="128" cy="128" r="3.5" fill="#ff4444"/>
+</svg>

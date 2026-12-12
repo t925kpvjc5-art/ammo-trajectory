@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Hold Line">
+  <rect width="256" height="256" rx="56" fill="#111"/>
+  <text x="128" y="122" text-anchor="middle" font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="26" font-weight="700" letter-spacing="-0.04em" fill="#eeeeee">HOLDOVER</text>
+  <path d="M44 156 H108" fill="none" stroke="#ff9800" stroke-width="7" stroke-linecap="round"/>
+  <circle cx="128" cy="156" r="5" fill="#ff9800"/>
+  <path d="M148 156 H212" fill="none" stroke="#ff9800" stroke-width="7" stroke-linecap="round"/>
+</svg>
