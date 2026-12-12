@@ -59,6 +59,9 @@ test('Home tab returns home and keeps the target, load, wind, and distance', asy
   await expect(page.locator('#tabDeer')).toHaveAttribute('aria-current', 'page');
   await page.locator('#tabHome').click();
   await expect(page.locator('#welcome')).toBeVisible();
+  await expect(page.locator('.brand svg')).toHaveAttribute('aria-label', 'Holdover');
+  await expect(page.locator('.brand svg title')).toHaveText('Holdover');
+  await expect(page.locator('.brand svg text')).toHaveText(['HOLD', 'OVER']);
   await expect(page.locator('#mainView')).toBeHidden();
   await expect(page.locator('#tabHome')).toHaveAttribute('aria-current', 'page');
   await expect(page.locator('[data-target="deer"]')).toHaveClass(/selected/);
