@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Drop Mark">
+  <rect width="256" height="256" rx="56" fill="#111"/>
+  <path d="M48 84 H208" fill="none" stroke="#eeeeee" stroke-width="8" stroke-linecap="round"/>
+  <circle cx="128" cy="84" r="6" fill="#4caf50"/>
+  <path d="M128 112 V176" fill="none" stroke="#ff9800" stroke-width="8" stroke-linecap="round"/>
+  <path d="M108 176 H148" fill="none" stroke="#ff9800" stroke-width="8" stroke-linecap="round"/>
+</svg>

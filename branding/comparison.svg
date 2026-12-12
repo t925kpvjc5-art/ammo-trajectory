@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 340" role="img" aria-label="Five Holdover logo directions">
+  <rect width="1200" height="340" fill="#0c0c0c"/>
+  <g font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif">
+    <g transform="translate(40,28)">
+      <rect width="180" height="180" rx="40" fill="#111"/>
+      <text x="90" y="86" text-anchor="middle" font-size="18" font-weight="700" fill="#eeeeee">HOLDOVER</text>
+      <path d="M28 112 H78" fill="none" stroke="#ff9800" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="90" cy="112" r="3.5" fill="#ff9800"/>
+      <path d="M102 112 H152" fill="none" stroke="#ff9800" stroke-width="5" stroke-linecap="round"/>
+      <text x="90" y="214" text-anchor="middle" font-size="16" font-weight="700" fill="#eeeeee">Hold Line</text>
+      <text x="90" y="236" text-anchor="middle" font-size="13" fill="#888888">Wordmark</text>
+    </g>
+    <g transform="translate(264,28)">
+      <rect width="180" height="180" rx="40" fill="#111"/>
+      <path d="M32 58 H148" fill="none" stroke="#eeeeee" stroke-width="6" stroke-linecap="round"/>
+      <circle cx="90" cy="58" r="4.5" fill="#4caf50"/>
+      <path d="M90 80 V128" fill="none" stroke="#ff9800" stroke-width="6" stroke-linecap="round"/>
+      <path d="M74 128 H106" fill="none" stroke="#ff9800" stroke-width="6" stroke-linecap="round"/>
+      <text x="90" y="214" text-anchor="middle" font-size="16" font-weight="700" fill="#eeeeee">Drop Mark</text>
+      <text x="90" y="236" text-anchor="middle" font-size="13" fill="#888888">Icon</text>
+    </g>
+    <g transform="translate(488,28)">
+      <rect width="180" height="180" rx="40" fill="#111"/>
+      <rect x="46" y="32" width="14" height="116" rx="7" fill="#eeeeee"/>
+      <rect x="120" y="32" width="14" height="116" rx="7" fill="#eeeeee"/>
+      <path d="M60 84 C78 132 102 132 120 84" fill="none" stroke="#ff9800" stroke-width="10" stroke-linecap="round"/>
+      <text x="90" y="214" text-anchor="middle" font-size="16" font-weight="700" fill="#eeeeee">Arc</text>
+      <text x="90" y="236" text-anchor="middle" font-size="13" fill="#888888">Combination</text>
+    </g>
+    <g transform="translate(712,28)">
+      <rect width="180" height="180" rx="40" fill="#111"/>
+      <circle cx="90" cy="90" r="56" fill="#1c1c1c" stroke="#444444" stroke-width="3"/>
+      <g fill="#888888" font-size="11" font-weight="700" text-anchor="middle">
+        <text x="90" y="48">N</text>
+        <text x="138" y="94">E</text>
+        <text x="90" y="142">S</text>
+        <text x="42" y="94">W</text>
+      </g>
+      <polygon points="90,52 84,92 96,92" fill="#ffb74d"/>
+      <path d="M90 78 V102 M78 90 H102" fill="none" stroke="#ff4444" stroke-width="2.4" stroke-linecap="round"/>
+      <circle cx="90" cy="90" r="2.6" fill="#ff4444"/>
+      <text x="90" y="214" text-anchor="middle" font-size="16" font-weight="700" fill="#eeeeee">North Hold</text>
+      <text x="90" y="236" text-anchor="middle" font-size="13" fill="#888888">Icon</text>
+    </g>
+    <g transform="translate(936,28)">
+      <rect width="180" height="180" rx="40" fill="#111"/>
+      <text x="90" y="78" text-anchor="middle" font-size="26" font-weight="700" letter-spacing="2" fill="#eeeeee">HOLD</text>
+      <path d="M48 92 H132" fill="none" stroke="#ff9800" stroke-width="4" stroke-linecap="round"/>
+      <text x="90" y="122" text-anchor="middle" font-size="26" font-weight="700" letter-spacing="2" fill="#eeeeee">OVER</text>
+      <text x="90" y="214" text-anchor="middle" font-size="16" font-weight="700" fill="#eeeeee">Plain Mark</text>
+      <text x="90" y="236" text-anchor="middle" font-size="13" fill="#888888">Wordmark</text>
+    </g>
+  </g>
+</svg>
