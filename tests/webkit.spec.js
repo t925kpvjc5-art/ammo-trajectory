@@ -72,7 +72,8 @@ for (const [name, width, height] of PHONES) {
       await page.locator('#camCancel').click();
       await page.locator('#welcomeManual').click();
       await expect(page.locator('#formView')).toBeVisible();
-      await expect(page.locator('#fSight')).toHaveValue('1.5');
+      await expect(page.locator('#fSight')).toHaveCount(0);
+      await expect(page.locator('#fVelocity')).toBeVisible();
       const heights = await page.locator('#formView input:visible, #formView select:visible').evaluateAll((els) =>
         els.map((el) => el.getBoundingClientRect().height),
       );
@@ -82,7 +83,8 @@ for (const [name, width, height] of PHONES) {
 
     test('review UI states', async ({ page }) => {
       await openMain(page);
-      await expect(page.locator('#aimCaption')).toContainText('1.5 in sight height');
+      await expect(page.locator('#aimCaption')).toHaveText('');
+      await expect(page.locator('#infoLine')).toContainText('1.5" sight height');
       await expect(page.locator('#dialHint')).toBeVisible();
       await expectAimFits(page);
       await page.screenshot({ path: `${OUT}/${name}_estimate.png` });
@@ -115,9 +117,9 @@ for (const [name, width, height] of PHONES) {
 
       await page.locator('#tabHome').click();
       await page.locator('#editBtn').click();
-      await expect(page.locator('[data-badge="caliber"]')).toHaveText('');
+      await expect(page.locator('#fVelocity')).toHaveValue('2810');
       await expect(page.locator('#fWind')).toHaveCount(0);
-      await expect(page.locator('label.shot-only').first()).toBeHidden();
+      await expect(page.locator('#fSight')).toHaveCount(0);
       await page.screenshot({ path: `${OUT}/${name}_preset_form.png`, fullPage: true });
 
       await page.locator('#formBack').click();

@@ -124,7 +124,8 @@ for (const [name, width, height, scale] of SIZES) {
 
     await page.locator('#tabBull').click();
     await expect(page.locator('#tabBull')).toHaveAttribute('aria-current', 'page');
-    await expect(page.locator('#aimCaption')).toContainText('NRA B-8');
+    await expect(page.locator('#aimCaption')).toHaveText('');
+    await expect(page.locator('#infoLine')).toContainText('5.56mm M193');
     await expect(page.locator('#readout')).toHaveText('200.0 yards');
     await expect(page.locator('#windChip')).toHaveText('10 mph from W');
     await expect(page.locator('#dialReadout')).toHaveText('Facing 0° N');
