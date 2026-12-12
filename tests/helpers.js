@@ -15,6 +15,41 @@ export async function openMain(page) {
   await expect(page.locator('#aimText')).not.toHaveText('');
 }
 
+export async function openLoad(page, ammo) {
+  await page.goto('/');
+  if (await page.locator('#welcome').isHidden()) await page.locator('#backWelcome').click();
+  await expect(page.locator('#welcome')).toBeVisible();
+  await page.locator('[data-target="deer"]').click();
+  await page.locator(`[data-ammo="${ammo}"]`).click();
+  await page.locator('#goBtn').click();
+  await expect(page.locator('#mainView')).toBeVisible();
+  await expect(page.locator('#aimText')).not.toHaveText('');
+}
+
+export function phoneContext(browser, width, height) {
+  return browser.newContext({
+    viewport: { width, height },
+    deviceScaleFactor: 2,
+    isMobile: true,
+    hasTouch: true,
+    colorScheme: 'dark',
+    userAgent:
+      'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1',
+  });
+}
+
+export async function crosshairInFrame(page) {
+  return page.evaluate(() => {
+    const box = document.getElementById('deerBox').getBoundingClientRect();
+    const hair = document.getElementById('crosshair').getBoundingClientRect();
+    return hair.width > 0
+      && hair.left >= box.left - 1
+      && hair.right <= box.right + 1
+      && hair.top >= box.top - 1
+      && hair.bottom <= box.bottom + 1;
+  });
+}
+
 export async function setDistance(page, yards) {
   await page.locator('#distSlider').evaluate((el, y) => {
     el.value = String(y);

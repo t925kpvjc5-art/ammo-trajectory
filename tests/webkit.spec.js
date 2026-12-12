@@ -2,10 +2,12 @@ import fs from 'node:fs';
 import { test, expect } from '@playwright/test';
 import {
   crosshairDotDelta,
+  crosshairInFrame,
   dragDialClockwise,
   expectAimFits,
   installFakeCamera,
   northOffset,
+  openLoad,
   openMain,
   PHONES,
   setDistance,
@@ -71,11 +73,105 @@ for (const [name, width, height] of PHONES) {
       await page.locator('#welcomeManual').click();
       await expect(page.locator('#formView')).toBeVisible();
       await expect(page.locator('#fSight')).toHaveValue('1.5');
-      const heights = await page.locator('#formView input, #formView select').evaluateAll((els) =>
+      const heights = await page.locator('#formView input:visible, #formView select:visible').evaluateAll((els) =>
         els.map((el) => el.getBoundingClientRect().height),
       );
       for (const fieldHeight of heights) expect(fieldHeight).toBeGreaterThanOrEqual(44);
       await page.screenshot({ path: `${OUT}/${name}_manual_form.png`, fullPage: true });
+    });
+
+    test('review UI states', async ({ page }) => {
+      await openMain(page);
+      await expect(page.locator('#aimCaption')).toContainText('1.5 in sight height');
+      await expect(page.locator('#dialHint')).toBeVisible();
+      await expectAimFits(page);
+      await page.screenshot({ path: `${OUT}/${name}_estimate.png` });
+
+      await setDistance(page, 300);
+      await setWind(page, 10, 270);
+      await page.evaluate(() => {
+        const saved = JSON.parse(localStorage.getItem('holdover.v1'));
+        saved.windAt = '3:42 PM';
+        localStorage.setItem('holdover.v1', JSON.stringify(saved));
+      });
+      await page.reload();
+      await expect(page.locator('#readout')).toHaveText('300.0 yards');
+      await expect(page.locator('#windChip')).toContainText('3:42 PM');
+      await page.screenshot({ path: `${OUT}/${name}_reload.png` });
+
+      await page.locator('#windChip').click();
+      await expect(page.locator('#windHold')).toBeVisible();
+      await expect(page.locator('#windFromName')).toHaveText('270 = W');
+      await page.screenshot({ path: `${OUT}/${name}_wind_panel.png` });
+      await page.screenshot({ path: `${OUT}/${name}_wind_words.png` });
+
+      await openLoad(page, 'copper');
+      await setDistance(page, 400);
+      expect(await crosshairInFrame(page)).toBe(true);
+      await expect(page.locator('#edgeAim')).toContainText(/above|below/);
+      await page.screenshot({ path: `${OUT}/${name}_longrange.png` });
+
+      await page.locator('#backWelcome').click();
+      await page.locator('#editBtn').click();
+      await expect(page.locator('[data-badge="caliber"]')).toHaveText('');
+      await expect(page.locator('#fWind')).toHaveCount(0);
+      await expect(page.locator('label.shot-only').first()).toBeHidden();
+      await page.screenshot({ path: `${OUT}/${name}_preset_form.png`, fullPage: true });
+
+      await page.locator('#formBack').click();
+      await page.locator('#addAmmo').click();
+      await page.locator('#welcomeManual').click();
+      await page.locator('#formGo').click();
+      await expect(page.locator('#formError')).toContainText('Still needs input');
+      await page.screenshot({ path: `${OUT}/${name}_form_error.png` });
+
+      await page.evaluate(() => {
+        localStorage.setItem('holdover.v1', JSON.stringify({
+          target: null,
+          ammoId: null,
+          customs: [{
+            id: 'c-test',
+            option: 'Test 150 gr',
+            name: 'Test 150 gr',
+            maxYards: 500,
+            zeroYards: 100,
+            ticks: [100, 200, 300, 400, 500],
+            firearm: 'rifle',
+            sightInches: 1.5,
+            windMph: 0,
+            projectile: { kind: 'bc', weightGrains: 150, bc: 0.4, model: 'G1', muzzleVelocityFps: 2700 },
+          }],
+          location: '',
+          shoot: 0,
+          yards: null,
+          windMph: 0,
+          windFrom: 0,
+          windAt: '',
+        }));
+      });
+      await page.goto('/');
+      await page.locator('[data-delete="c-test"]').click();
+      await expect(page.locator('[data-delete="c-test"]')).toHaveText('Delete?');
+      await page.screenshot({ path: `${OUT}/${name}_delete.png`, fullPage: true });
+    });
+  });
+}
+
+const LANDSCAPE = [
+  ['iphone_se', 548, 375],
+  ['iphone_15', 659, 393],
+  ['iphone_17_pro', 681, 402],
+];
+
+for (const [name, width, height] of LANDSCAPE) {
+  test.describe(`${name} landscape`, () => {
+    test.use({ viewport: { width, height } });
+
+    test('turn upright', async ({ page }) => {
+      await openMain(page);
+      await expect(page.locator('#turnUp')).toBeVisible();
+      await expect(page.locator('#turnUp')).toHaveText('Turn your phone upright');
+      await page.screenshot({ path: `${OUT}/${name}_landscape.png` });
     });
   });
 }
