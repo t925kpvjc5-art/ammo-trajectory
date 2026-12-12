@@ -1,0 +1,100 @@
+import { expect } from '@playwright/test';
+
+export const PHONES = [
+  ['iphone_se', 375, 548],
+  ['iphone_15', 393, 659],
+  ['iphone_17_pro', 402, 681],
+];
+
+export async function openMain(page) {
+  await page.goto('/');
+  await page.locator('[data-target="deer"]').click();
+  await page.locator('[data-ammo="m193"]').click();
+  await page.locator('#goBtn').click();
+  await expect(page.locator('#mainView')).toBeVisible();
+  await expect(page.locator('#aimText')).not.toHaveText('');
+}
+
+export async function setDistance(page, yards) {
+  await page.locator('#distSlider').evaluate((el, y) => {
+    el.value = String(y);
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+  }, yards);
+  await expect(page.locator('#readout')).toHaveText(`${Number(yards).toFixed(1)} yards`);
+}
+
+export async function setWind(page, speed, fromDeg) {
+  const sheet = page.locator('#windSheet');
+  if (await sheet.isHidden()) await page.locator('#windChip').click();
+  await expect(sheet).toBeVisible();
+  await page.locator('#windSpeed').fill(String(speed));
+  await page.locator('#windFrom').fill(String(fromDeg));
+  await page.locator('#windChip').click();
+  await expect(sheet).toBeHidden();
+}
+
+export async function dragDialClockwise(page) {
+  const box = await page.locator('#dial').boundingBox();
+  const cx = box.x + box.width / 2;
+  const cy = box.y + box.height / 2;
+  const radius = box.width * 0.34;
+  await page.mouse.move(cx, cy - radius);
+  await page.mouse.down();
+  await page.mouse.move(cx + radius, cy, { steps: 12 });
+  await page.mouse.up();
+}
+
+export async function crosshairDotDelta(page) {
+  return page.evaluate(() => {
+    const dot = document.querySelector('.heart-dot').getBoundingClientRect();
+    const hair = document.getElementById('crosshair').getBoundingClientRect();
+    return {
+      x: dot.x + dot.width / 2 - (hair.x + hair.width / 2),
+      y: dot.y + dot.height / 2 - (hair.y + hair.height / 2),
+    };
+  });
+}
+
+export async function northOffset(page) {
+  return page.evaluate(() => {
+    const dial = document.getElementById('dial').getBoundingClientRect();
+    const n = [...document.querySelectorAll('#dialRose text')].find((el) => el.textContent === 'N');
+    const box = n.getBoundingClientRect();
+    return {
+      dx: box.x + box.width / 2 - (dial.x + dial.width / 2),
+      dy: box.y + box.height / 2 - (dial.y + dial.height / 2),
+    };
+  });
+}
+
+export async function expectAimFits(page) {
+  const fit = await page.evaluate(() => {
+    const meter = document.querySelector('.meter').getBoundingClientRect();
+    const dial = document.getElementById('dial').getBoundingClientRect();
+    return {
+      meterBottom: meter.bottom,
+      dialTop: dial.top,
+      innerHeight: window.innerHeight,
+      innerWidth: window.innerWidth,
+      scrollWidth: document.documentElement.scrollWidth,
+    };
+  });
+  expect(fit.dialTop).toBeGreaterThanOrEqual(0);
+  expect(fit.meterBottom).toBeLessThanOrEqual(fit.innerHeight + 1);
+  expect(fit.scrollWidth).toBeLessThanOrEqual(fit.innerWidth + 1);
+}
+
+export async function installFakeCamera(page, { deny = false } = {}) {
+  await page.addInitScript((rejected) => {
+    window.__gumCalls = [];
+    const devices = navigator.mediaDevices || {};
+    navigator.mediaDevices = devices;
+    devices.getUserMedia = async (constraints) => {
+      window.__gumCalls.push(JSON.parse(JSON.stringify(constraints)));
+      if (rejected) throw new DOMException('denied', 'NotAllowedError');
+      // A real MediaStream attached to <video> crashes this WebKit build.
+      // Return a stand-in with stoppable tracks so the page can open the preview.
+      return { getTracks() { return [{ stop() {} }]; } };
+    };
+  }, deny);
+}
