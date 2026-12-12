@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import { test, expect } from '@playwright/test';
 import {
+  crosshairDotDelta,
   dragDialClockwise,
   expectAimFits,
   installFakeCamera,
@@ -29,7 +30,7 @@ for (const [name, width, height] of PHONES) {
       await expect(page.locator('#backWelcome')).toHaveText('Back');
       await expect(page.locator('#windMarker')).toHaveCount(0);
       await expectAimFits(page);
-      await page.screenshot({ path: `${OUT}/${name}_main_back.png` });
+      await page.screenshot({ path: `${OUT}/${name}_compass_before_v2.png` });
 
       const before = await northOffset(page);
       expect(before.dy).toBeLessThan(-8);
@@ -38,9 +39,13 @@ for (const [name, width, height] of PHONES) {
       const heading = Number(await page.locator('#dial').getAttribute('aria-valuenow'));
       expect(heading).toBeGreaterThan(180);
       expect(after.dx).toBeGreaterThan(12);
+      await expect(page.locator('#aimText')).toHaveText('Aim dead on');
+      const delta = await crosshairDotDelta(page);
+      expect(Math.abs(delta.x)).toBeLessThan(1);
+      expect(Math.abs(delta.y)).toBeLessThan(1);
       await expect(page.locator('#windMarker')).toHaveCount(0);
       await expectAimFits(page);
-      await page.screenshot({ path: `${OUT}/${name}_compass_after.png` });
+      await page.screenshot({ path: `${OUT}/${name}_compass_after_v2.png` });
 
       await page.locator('#backWelcome').click();
       await expect(page.locator('#welcome')).toBeVisible();

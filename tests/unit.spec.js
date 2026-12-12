@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import {
+  crosshairDotDelta,
   dragDialClockwise,
   expectAimFits,
   installFakeCamera,
@@ -33,6 +34,18 @@ test('clockwise dial drag spins the rose the same way', async ({ page }) => {
   expect(after.dx).toBeGreaterThan(12);
   expect(after.dx).toBeGreaterThan(Math.abs(after.dy));
   await expect(page.locator('#dialReadout')).toContainText('W');
+});
+
+test('Aim dead on puts the crosshair on the vital dot in a pure headwind', async ({ page }) => {
+  await openMain(page);
+  await setDistance(page, 200);
+  await setWind(page, 10, 270);
+  await dragDialClockwise(page);
+  await expect(page.locator('#aimText')).toHaveText('Aim dead on');
+  await expect(page.locator('#dialReadout')).toHaveText('Facing 270° W');
+  const delta = await crosshairDotDelta(page);
+  expect(Math.abs(delta.x)).toBeLessThan(1);
+  expect(Math.abs(delta.y)).toBeLessThan(1);
 });
 
 test('Back returns home and keeps the target, load, wind, and distance', async ({ page }) => {

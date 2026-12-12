@@ -44,6 +44,17 @@ export async function dragDialClockwise(page) {
   await page.mouse.up();
 }
 
+export async function crosshairDotDelta(page) {
+  return page.evaluate(() => {
+    const dot = document.querySelector('.heart-dot').getBoundingClientRect();
+    const hair = document.getElementById('crosshair').getBoundingClientRect();
+    return {
+      x: dot.x + dot.width / 2 - (hair.x + hair.width / 2),
+      y: dot.y + dot.height / 2 - (hair.y + hair.height / 2),
+    };
+  });
+}
+
 export async function northOffset(page) {
   return page.evaluate(() => {
     const dial = document.getElementById('dial').getBoundingClientRect();
