@@ -29,7 +29,7 @@ for (const [name, width, height] of PHONES) {
       await setDistance(page, 200);
       await setWind(page, 10, 270);
       await expect(page.locator('#aimText')).toHaveText(/Hold 4\.9" left/);
-      await expect(page.locator('#backWelcome')).toHaveText('Back');
+      await expect(page.locator('#tabDeer')).toHaveAttribute('aria-current', 'page');
       await expect(page.locator('#windMarker')).toHaveCount(0);
       await expectAimFits(page);
       await page.screenshot({ path: `${OUT}/${name}_compass_before_v2.png` });
@@ -49,7 +49,7 @@ for (const [name, width, height] of PHONES) {
       await expectAimFits(page);
       await page.screenshot({ path: `${OUT}/${name}_compass_after_v2.png` });
 
-      await page.locator('#backWelcome').click();
+      await page.locator('#tabHome').click();
       await expect(page.locator('#welcome')).toBeVisible();
       await expect(page.locator('[data-target="deer"]')).toHaveClass(/selected/);
       await expect(page.locator('[data-ammo="m193"]')).toHaveClass(/selected/);
@@ -113,7 +113,7 @@ for (const [name, width, height] of PHONES) {
       await expect(page.locator('#windChip')).toHaveText('No wind');
       await page.screenshot({ path: `${OUT}/${name}_copper_400.png` });
 
-      await page.locator('#backWelcome').click();
+      await page.locator('#tabHome').click();
       await page.locator('#editBtn').click();
       await expect(page.locator('[data-badge="caliber"]')).toHaveText('');
       await expect(page.locator('#fWind')).toHaveCount(0);
@@ -169,10 +169,16 @@ for (const [name, width, height] of LANDSCAPE) {
   test.describe(`${name} landscape`, () => {
     test.use({ viewport: { width, height } });
 
-    test('turn upright', async ({ page }) => {
+    test('target sits beside the controls', async ({ page }) => {
       await openMain(page);
-      await expect(page.locator('#turnUp')).toBeVisible();
-      await expect(page.locator('#turnUp')).toHaveText('Turn your phone upright');
+      await expect(page.locator('#turnUp')).toHaveCount(0);
+      await expectAimFits(page);
+      const place = await page.evaluate(() => {
+        const aim = document.querySelector('.aim-box').getBoundingClientRect();
+        const dial = document.getElementById('dial').getBoundingClientRect();
+        return { aimRight: aim.right, dialLeft: dial.left };
+      });
+      expect(place.aimRight).toBeLessThanOrEqual(place.dialLeft + 4);
       await page.screenshot({ path: `${OUT}/${name}_landscape.png` });
     });
   });

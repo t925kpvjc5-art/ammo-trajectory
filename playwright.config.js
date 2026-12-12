@@ -28,6 +28,6 @@ export default defineConfig({
   },
   projects: [
     { name: 'unit', testMatch: '**/unit.spec.js' },
-    { name: 'webkit', testMatch: '**/webkit.spec.js' },
+    { name: 'webkit', testMatch: ['**/webkit.spec.js', '**/shots.spec.js'] },
   ],
 });
