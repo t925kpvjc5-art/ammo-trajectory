@@ -111,7 +111,7 @@ for (const [name, width, height] of PHONES) {
       await setWind(page, 0, 0);
       await setDistance(page, 400);
       expect(await crosshairInFrame(page)).toBe(true);
-      await expect(page.locator('#edgeAim')).toContainText(/above|below/);
+      await expect(page.locator('#edgeAim')).toHaveText('');
       await expect(page.locator('#windChip')).toHaveText('No wind');
       await page.screenshot({ path: `${OUT}/${name}_copper_400.png` });
 

@@ -137,7 +137,7 @@ for (const [name, width, height, scale] of SIZES) {
       await openLoad(page, 'copper');
       await setWind(page, 0, 0);
       await setDistance(page, 400);
-      await expect(page.locator('#edgeAim')).toContainText('above');
+      await expect(page.locator('#edgeAim')).toHaveText('');
       const edgeName = name === 'iphone_se' ? 'iphone_se_edge_after' : `${name}_copper_400`;
       await page.screenshot({ path: shot(edgeName) });
     }
