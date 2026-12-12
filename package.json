@@ -1,0 +1,12 @@
+{
+  "name": "ammo-trajectory",
+  "private": true,
+  "scripts": {
+    "test": "playwright test",
+    "test:unit": "playwright test --project=unit",
+    "test:webkit": "playwright test --project=webkit"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.49.1"
+  }
+}
