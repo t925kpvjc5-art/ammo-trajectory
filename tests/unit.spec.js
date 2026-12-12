@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 import { test, expect } from '@playwright/test';
 import {
   crosshairDotDelta,
@@ -299,4 +300,108 @@ test('the load form shows only fields that fit', async ({ page }) => {
   const errorBox = await page.locator('#formError').boundingBox();
   const nameBox = await page.locator('#fName').boundingBox();
   expect(errorBox.y).toBeLessThan(nameBox.y);
+});
+
+test('the load form scrolls to Sight height on short phones', async ({ browser }) => {
+  fs.mkdirSync('/opt/cursor/artifacts', { recursive: true });
+  for (const [name, width, height] of [['w320', 320, 568], ['iphone_se', 375, 548]]) {
+    const context = await phoneContext(browser, width, height);
+    const page = await context.newPage();
+    await page.goto('/');
+    await page.locator('#tabAdd').click();
+    const form = page.locator('#formView');
+    await expect(form).toBeVisible();
+    const scrolling = await form.evaluate((el) => {
+      const style = getComputedStyle(el);
+      return {
+        overflowY: style.overflowY,
+        overscroll: style.getPropertyValue('overscroll-behavior'),
+        canScroll: el.scrollHeight > el.clientHeight + 8,
+      };
+    });
+    expect(scrolling.overflowY).toBe('auto');
+    expect(scrolling.overscroll === 'contain' || scrolling.overscroll === '').toBe(true);
+    expect(scrolling.canScroll).toBe(true);
+    await expect(page.locator('#formBack')).toBeVisible();
+    const sight = page.locator('#fSight');
+    const before = await sight.evaluate((el) => {
+      const row = el.closest('label').getBoundingClientRect();
+      const box = document.getElementById('formView').getBoundingClientRect();
+      return row.top >= box.top && row.bottom <= box.bottom;
+    });
+    expect(before).toBe(false);
+    await page.screenshot({ path: `/opt/cursor/artifacts/${name}_add_top.png` });
+    await form.evaluate((el) => { el.scrollTop = el.scrollHeight; });
+    const placed = await page.evaluate(() => {
+      const row = document.getElementById('fSight').closest('label').getBoundingClientRect();
+      const go = document.getElementById('formGo').getBoundingClientRect();
+      const back = document.getElementById('formBack').getBoundingClientRect();
+      const formBox = document.getElementById('formView').getBoundingClientRect();
+      const tab = document.getElementById('tabBar').getBoundingClientRect();
+      const plus = document.querySelector('#tabAdd .plus').getBoundingClientRect();
+      const limit = Math.min(formBox.bottom, plus.top);
+      return {
+        sightTop: row.top,
+        sightBottom: row.bottom,
+        goBottom: go.bottom,
+        backHeight: back.height,
+        formTop: formBox.top,
+        limit,
+        tabTop: tab.top,
+      };
+    });
+    expect(placed.sightTop).toBeGreaterThanOrEqual(placed.formTop - 1);
+    expect(placed.sightBottom).toBeLessThanOrEqual(placed.limit + 1);
+    expect(placed.goBottom).toBeLessThanOrEqual(placed.limit + 1);
+    expect(placed.backHeight).toBeGreaterThanOrEqual(44);
+    await page.screenshot({ path: `/opt/cursor/artifacts/${name}_add_bottom.png` });
+    await context.close();
+  }
+});
+
+test('Home scrolls its last controls clear of the tab bar', async ({ browser }) => {
+  fs.mkdirSync('/opt/cursor/artifacts', { recursive: true });
+  for (const [name, width, height] of [['iphone_se', 375, 548], ['iphone_17_pro', 402, 681]]) {
+    const context = await phoneContext(browser, width, height);
+    const page = await context.newPage();
+    await page.goto('/');
+    const welcome = page.locator('#welcome');
+    await welcome.evaluate((el) => { el.scrollTop = el.scrollHeight; });
+    const placed = await page.evaluate(() => {
+      const go = document.getElementById('goBtn').getBoundingClientRect();
+      const add = document.getElementById('addAmmo').getBoundingClientRect();
+      const plus = document.querySelector('#tabAdd .plus').getBoundingClientRect();
+      const welcomeBox = document.getElementById('welcome').getBoundingClientRect();
+      return {
+        goTop: go.top,
+        goBottom: go.bottom,
+        addBottom: add.bottom,
+        plusTop: plus.top,
+        welcomeTop: welcomeBox.top,
+      };
+    });
+    expect(placed.goTop).toBeGreaterThanOrEqual(placed.welcomeTop - 1);
+    expect(placed.goBottom).toBeLessThanOrEqual(placed.plusTop + 1);
+    expect(placed.addBottom).toBeLessThanOrEqual(placed.plusTop + 1);
+    await page.screenshot({ path: `/opt/cursor/artifacts/${name}_home_cleared.png` });
+    await context.close();
+  }
+});
+
+test('a long ammo name stays on screen at 320px', async ({ browser }) => {
+  const context = await phoneContext(browser, 320, 568);
+  const page = await context.newPage();
+  await openLoad(page, 'copper');
+  const shown = await page.evaluate(() => {
+    const sel = document.getElementById('ammoSelect');
+    return {
+      option: sel.options[sel.selectedIndex].text,
+      info: document.getElementById('infoLine').textContent,
+      ellipsis: getComputedStyle(sel).textOverflow,
+    };
+  });
+  expect(shown.option).toBe('.308 Win 150 gr Winchester Copper Impact');
+  expect(shown.info).toContain('.308 Win 150 gr Winchester Copper Impact');
+  expect(shown.ellipsis).toBe('ellipsis');
+  await context.close();
 });
