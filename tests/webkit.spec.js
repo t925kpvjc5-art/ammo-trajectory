@@ -64,7 +64,7 @@ for (const [name, width, height] of PHONES) {
       await expect(page.locator('#camView')).toBeVisible();
       await expect(page.locator('#formView')).toBeHidden();
       await expect(page.locator('#camVideo')).toBeVisible();
-      await expect(page.locator('#camNote')).toContainText("can't read the box");
+      await expect(page.locator('#camNote')).toContainText('choose a photo');
       const calls = await page.evaluate(() => window.__gumCalls);
       expect(calls[0].video.facingMode).toBe('environment');
       await page.screenshot({ path: `${OUT}/${name}_scan_preview.png` });
