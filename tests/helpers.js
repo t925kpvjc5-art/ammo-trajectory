@@ -6,10 +6,29 @@ export const PHONES = [
   ['iphone_17_pro', 402, 681],
 ];
 
+const AMMO_QUERY = {
+  shotgun: '20 GA Hornady',
+  copper: 'Copper Impact',
+  xp: 'Deer Season XP',
+  m193: 'M193',
+};
+
+export async function pickAmmo(page, ammo) {
+  const fav = page.locator(`#ammoFavs [data-ammo="${ammo}"]`);
+  if (await fav.count()) {
+    await fav.click();
+    return;
+  }
+  const input = page.locator('#ammoSearch');
+  await input.click();
+  await input.fill(AMMO_QUERY[ammo] || ammo);
+  await page.locator(`#ammoResults [data-ammo="${ammo}"]`).click();
+}
+
 export async function openMain(page) {
   await page.goto('/');
   await page.locator('[data-target="deer"]').click();
-  await page.locator('[data-ammo="m193"]').click();
+  await pickAmmo(page, 'm193');
   await page.locator('#goBtn').click();
   await expect(page.locator('#mainView')).toBeVisible();
   await expect(page.locator('#aimText')).not.toHaveText('');
@@ -20,7 +39,7 @@ export async function openLoad(page, ammo) {
   if (await page.locator('#welcome').isHidden()) await page.locator('#tabHome').click();
   await expect(page.locator('#welcome')).toBeVisible();
   await page.locator('[data-target="deer"]').click();
-  await page.locator(`[data-ammo="${ammo}"]`).click();
+  await pickAmmo(page, ammo);
   await page.locator('#goBtn').click();
   await expect(page.locator('#mainView')).toBeVisible();
   await expect(page.locator('#aimText')).not.toHaveText('');
