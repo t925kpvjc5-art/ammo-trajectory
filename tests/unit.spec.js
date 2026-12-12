@@ -146,26 +146,16 @@ test('long-range crosshair stays inside the deer picture', async ({ browser }) =
     await expect(page.locator('#aimCaption')).toHaveText('');
     await expect(page.locator('#infoLine')).toContainText('.308 Win 150 gr Winchester Copper Impact');
     await expectAimFits(page);
+    await setDistance(page, 300);
+    const at300 = await page.locator('.deer-img').evaluate((el) => el.getBoundingClientRect().height);
     await setDistance(page, 400);
     expect(await crosshairInFrame(page)).toBe(true);
-    const edge = await page.locator('#edgeAim').evaluate((el) => {
-      const style = getComputedStyle(el);
-      const box = el.getBoundingClientRect();
-      const frame = document.getElementById('deerBox').getBoundingClientRect();
-      const parts = style.backgroundColor.match(/[\d.]+/g).map(Number);
-      return {
-        alpha: parts.length === 4 ? parts[3] : 1,
-        text: el.textContent,
-        inside: box.width > 8 && box.left >= frame.left - 1 && box.right <= frame.right + 1 && box.top >= frame.top - 1 && box.bottom <= frame.bottom + 1,
-      };
-    });
-    expect(edge.inside).toBe(true);
-    expect(edge.alpha).toBeGreaterThan(0.6);
-    expect(edge.text).toMatch(/[↑↓←→]/);
-    await expect(page.locator('#edgeAim')).toContainText(/above|below|left|right/);
+    await expect(page.locator('#edgeAim')).toHaveText('');
     await setDistance(page, 500);
     expect(await crosshairInFrame(page)).toBe(true);
-    await expect(page.locator('#edgeAim')).toContainText('above');
+    await expect(page.locator('#edgeAim')).toHaveText('');
+    const at500 = await page.locator('.deer-img').evaluate((el) => el.getBoundingClientRect().height);
+    expect(at500).toBeLessThan(at300);
     await context.close();
   }
 });
