@@ -17,7 +17,7 @@ export async function openMain(page) {
 
 export async function openLoad(page, ammo) {
   await page.goto('/');
-  if (await page.locator('#welcome').isHidden()) await page.locator('#backWelcome').click();
+  if (await page.locator('#welcome').isHidden()) await page.locator('#tabHome').click();
   await expect(page.locator('#welcome')).toBeVisible();
   await page.locator('[data-target="deer"]').click();
   await page.locator(`[data-ammo="${ammo}"]`).click();
@@ -106,16 +106,19 @@ export async function expectAimFits(page) {
   const fit = await page.evaluate(() => {
     const meter = document.querySelector('.meter').getBoundingClientRect();
     const dial = document.getElementById('dial').getBoundingClientRect();
+    const tab = document.getElementById('tabBar').getBoundingClientRect();
     return {
       meterBottom: meter.bottom,
       dialTop: dial.top,
+      tabTop: tab.top,
       innerHeight: window.innerHeight,
       innerWidth: window.innerWidth,
       scrollWidth: document.documentElement.scrollWidth,
     };
   });
   expect(fit.dialTop).toBeGreaterThanOrEqual(0);
-  expect(fit.meterBottom).toBeLessThanOrEqual(fit.innerHeight + 1);
+  expect(fit.meterBottom).toBeLessThanOrEqual(fit.tabTop + 1);
+  expect(fit.tabTop).toBeLessThanOrEqual(fit.innerHeight);
   expect(fit.scrollWidth).toBeLessThanOrEqual(fit.innerWidth + 1);
 }
 

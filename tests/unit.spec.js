@@ -51,14 +51,15 @@ test('Aim dead on puts the crosshair on the vital dot in a pure headwind', async
   expect(Math.abs(delta.y)).toBeLessThan(1);
 });
 
-test('Back returns home and keeps the target, load, wind, and distance', async ({ page }) => {
+test('Home tab returns home and keeps the target, load, wind, and distance', async ({ page }) => {
   await openMain(page);
   await setDistance(page, 200);
   await setWind(page, 10, 270);
-  await expect(page.locator('#backWelcome')).toHaveText('Back');
-  await page.locator('#backWelcome').click();
+  await expect(page.locator('#tabDeer')).toHaveAttribute('aria-current', 'page');
+  await page.locator('#tabHome').click();
   await expect(page.locator('#welcome')).toBeVisible();
   await expect(page.locator('#mainView')).toBeHidden();
+  await expect(page.locator('#tabHome')).toHaveAttribute('aria-current', 'page');
   await expect(page.locator('[data-target="deer"]')).toHaveClass(/selected/);
   await expect(page.locator('[data-ammo="m193"]')).toHaveClass(/selected/);
   await expect(page.locator('#goBtn')).toBeEnabled();
@@ -67,11 +68,11 @@ test('Back returns home and keeps the target, load, wind, and distance', async (
   await expect(page.locator('#readout')).toHaveText('200.0 yards');
   await expect(page.locator('#windChip')).toHaveText('10 mph from W');
   await expect(page.locator('#dialReadout')).toHaveText('Facing 0° N');
-  await expect(page.locator('#backWelcome')).toHaveText('Back');
+  await expect(page.locator('#tabDeer')).toHaveAttribute('aria-current', 'page');
 });
 
 test('aim screen fits the phone viewports without scrolling', async ({ browser }) => {
-  for (const [, width, height] of PHONES) {
+  for (const [, width, height] of [['w320', 320, 568], ...PHONES]) {
     const context = await browser.newContext({
       viewport: { width, height },
       deviceScaleFactor: 2,
@@ -147,6 +148,20 @@ test('long-range crosshair stays inside the deer picture', async ({ browser }) =
     await expectAimFits(page);
     await setDistance(page, 400);
     expect(await crosshairInFrame(page)).toBe(true);
+    const edge = await page.locator('#edgeAim').evaluate((el) => {
+      const style = getComputedStyle(el);
+      const box = el.getBoundingClientRect();
+      const frame = document.getElementById('deerBox').getBoundingClientRect();
+      const parts = style.backgroundColor.match(/[\d.]+/g).map(Number);
+      return {
+        alpha: parts.length === 4 ? parts[3] : 1,
+        text: el.textContent,
+        inside: box.width > 8 && box.left >= frame.left - 1 && box.right <= frame.right + 1 && box.top >= frame.top - 1 && box.bottom <= frame.bottom + 1,
+      };
+    });
+    expect(edge.inside).toBe(true);
+    expect(edge.alpha).toBeGreaterThan(0.6);
+    expect(edge.text).toMatch(/[↑↓←→]/);
     await expect(page.locator('#edgeAim')).toContainText(/above|below|left|right/);
     await setDistance(page, 500);
     expect(await crosshairInFrame(page)).toBe(true);
@@ -184,19 +199,52 @@ test('the wind panel repeats the hold', async ({ page }) => {
   await expect(page.locator('#windHold')).toHaveText(hold);
   await expect(page.locator('#windFromName')).toHaveText('270 = W');
   await expect(page.locator('#dialHint')).toHaveText("Turn the dial to the direction you're shooting.");
-  await expect(page.locator('#turnUp')).toBeHidden();
 });
 
-test('landscape aim screen asks for portrait', async ({ browser }) => {
-  const sizes = [[548, 375], [659, 393], [681, 402]];
+test('wide screens put the target beside the controls', async ({ browser }) => {
+  const sizes = [[548, 375], [852, 393], [820, 1180], [1180, 820], [1440, 900]];
   for (const [width, height] of sizes) {
     const context = await phoneContext(browser, width, height);
     const page = await context.newPage();
     await openMain(page);
-    await expect(page.locator('#turnUp')).toBeVisible();
-    await expect(page.locator('#turnUp')).toHaveText('Turn your phone upright');
+    await expect(page.locator('#turnUp')).toHaveCount(0);
+    await expectAimFits(page);
+    const place = await page.evaluate(() => {
+      const aim = document.querySelector('.aim-box').getBoundingClientRect();
+      const dial = document.getElementById('dial').getBoundingClientRect();
+      return { aimRight: aim.right, dialLeft: dial.left };
+    });
+    expect(place.aimRight).toBeLessThanOrEqual(place.dialLeft + 4);
     await context.close();
   }
+});
+
+test('tabs open the right screen and keep wind, distance, and facing', async ({ page }) => {
+  await openMain(page);
+  await setDistance(page, 200);
+  await setWind(page, 10, 270);
+  await page.locator('#tabBull').click();
+  await expect(page.locator('#mainView')).toBeVisible();
+  await expect(page.locator('#aimCaption')).toContainText('NRA B-8');
+  await expect(page.locator('#readout')).toHaveText('200.0 yards');
+  await expect(page.locator('#windChip')).toHaveText('10 mph from W');
+  await expect(page.locator('#dialReadout')).toHaveText('Facing 0° N');
+  await expect(page.locator('#tabBull')).toHaveAttribute('aria-current', 'page');
+  await page.locator('#tabDeer').click();
+  await expect(page.locator('#aimCaption')).not.toContainText('NRA');
+  await expect(page.locator('#readout')).toHaveText('200.0 yards');
+  await expect(page.locator('#windChip')).toHaveText('10 mph from W');
+  await expect(page.locator('#tabDeer')).toHaveAttribute('aria-current', 'page');
+  await page.locator('#tabHome').click();
+  await expect(page.locator('#welcome')).toBeVisible();
+  await expect(page.locator('#tabHome')).toHaveAttribute('aria-current', 'page');
+  await expect(page.locator('[data-ammo="m193"]')).toHaveClass(/selected/);
+  await page.locator('#tabAdd').click();
+  await expect(page.locator('#formView')).toBeVisible();
+  await expect(page.locator('#tabAdd')).toHaveAttribute('aria-current', 'page');
+  await expect(page.locator('#fName')).toHaveValue('');
+  const hits = await page.locator('#tabBar button').evaluateAll((els) => els.map((el) => el.getBoundingClientRect().height));
+  for (const height of hits) expect(height).toBeGreaterThanOrEqual(44);
 });
 
 test('deleting a custom load asks first', async ({ page }) => {
@@ -215,7 +263,7 @@ test('deleting a custom load asks first', async ({ page }) => {
   await page.locator('#formGo').click();
   await page.locator('#goBtn').click();
   await expect(page.locator('#aimCaption')).toHaveText('Estimate. Assumes 2 in sight height and the zero shown. Confirm your zero at the range.');
-  await page.locator('#backWelcome').click();
+  await page.locator('#tabHome').click();
   const del = page.locator('[data-delete]');
   await del.click();
   await expect(del).toHaveText('Delete?');
