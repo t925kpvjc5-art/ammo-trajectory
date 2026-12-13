@@ -241,6 +241,42 @@ test('a touch drag that passes the open threshold stays open after pointercancel
   await expect(row.locator('.fav-trash')).toBeVisible();
 });
 
+test('one trash tap deletes after a touch swipe', async ({ browser }) => {
+  const context = await phoneContext(browser, 402, 874);
+  const page = await context.newPage();
+  await page.goto('/');
+  await page.locator('[data-target="deer"]').click();
+  const touchSwipe = (name, end) => page.locator('.ammo-row', { hasText: name }).evaluate((el, end) => {
+    const card = el.querySelector('[data-ammo]');
+    const box = card.getBoundingClientRect();
+    const y = box.top + box.height / 2;
+    const start = box.right - 24;
+    const fire = (type, x) => card.dispatchEvent(new PointerEvent(type, {
+      bubbles: true,
+      cancelable: true,
+      pointerId: 7,
+      pointerType: 'touch',
+      clientX: x,
+      clientY: y,
+      isPrimary: true,
+    }));
+    fire('pointerdown', start);
+    for (let i = 1; i <= 6; i += 1) fire('pointermove', start - 15 * i);
+    fire(end, start - 90);
+  }, end);
+
+  await touchSwipe('Copper Impact', 'pointercancel');
+  await expect(page.locator('.ammo-row', { hasText: 'Copper Impact' })).toHaveClass(/open/);
+  await page.locator('.ammo-row.open .fav-trash').click();
+  await expect(page.locator('#ammoFavs [data-ammo="copper"]')).toHaveCount(0);
+
+  await touchSwipe('M193', 'pointerup');
+  await expect(page.locator('.ammo-row', { hasText: 'M193' })).toHaveClass(/open/);
+  await page.locator('.ammo-row.open .fav-trash').click();
+  await expect(page.locator('#ammoFavs [data-ammo="m193"]')).toHaveCount(0);
+  await context.close();
+});
+
 test('edit still opens after a dropdown pick and after a favorite', async ({ page }) => {
   await page.goto('/');
   await page.locator('[data-target="deer"]').click();
