@@ -19,8 +19,8 @@ const CALIBER = {
   '20ga': '20 ga',
 };
 
-function row(name, brand, caliber, grains, lines, mv, bc, zero, source) {
-  return { name, brand, caliber, grains, lines, mv, bc, model: 'G1', zero, source };
+function row(name, brand, caliber, grains, lines, mv, bc, zero, source, extra) {
+  return { name, brand, caliber, grains, lines, mv, bc, model: 'G1', zero, source, ...(extra ? { sourceUrl: source, ...extra } : {}) };
 }
 
 const W = 'https://winchester.com/Products/Ammunition/Rifle';
@@ -99,6 +99,42 @@ export const LOADS = [
   row('.30-06 180 gr Remington Core-Lokt', 'remington', '3006', 180, ['core lokt'], 2700, 0.383, 200, LOKT),
   row('.270 Win 130 gr Remington Core-Lokt', 'remington', '270', 130, ['core lokt'], 3060, 0.336, 200, LOKT),
   row('6.5 Creedmoor 140 gr Remington Core-Lokt', 'remington', '65cm', 140, ['core lokt'], 2700, 0.41, 200, LOKT65),
+
+  row('7.62x39 123 gr Federal Power-Shok', 'federal', '762x39', 123, ['power shok', 'powershok', '7.62x39', '762'], 2350, 0.274, 200, 'https://www.federalpremium.com/rifle/power-shok/11-76239B.html', {
+    sourceNote: 'Federal 76239B. Product table: 123 gr Jacketed Soft Point, ballistic coefficient .274, muzzle velocity 2350 fps.',
+  }),
+  row('300 Blackout 200 gr Winchester Power-Point Subsonic', 'winchester', '300blk', 200, ['power point', 'powerpoint', 'subsonic', '300 blk', 'blackout'], 1060, 0.306, 100, 'https://winchester.com/Products/Ammunition/Rifle/Power-Point', {
+    max: 200,
+    sourceNote: 'Winchester X300BLKX. Power-Point table: 200 gr Power-Point Subsonic, ballistic coefficient 0.306, muzzle velocity 1060 fps, muzzle energy 499 ft-lb.',
+  }),
+  row('300 Blackout 220 gr Federal American Eagle Subsonic', 'federal', '300blk', 220, ['american eagle', 'subsonic', '300 blk', 'blackout'], 1000, 0.65, 100, 'https://www.federalpremium.com/rifle/american-eagle/american-eagle-rifle-suppressor/11-AE300BLKSUP2.html', {
+    max: 200,
+    sourceNote: 'Federal AE300BLKSUP2. Product table: 220 gr Open Tip Match, ballistic coefficient .650, muzzle velocity 1000 fps.',
+  }),
+];
+
+// Shown first in the ammunition dropdown. Names are the labels the picker displays.
+export const POPULAR = [
+  '.308 Win 150 gr Winchester Copper Impact',
+  '.308 Win 150 gr Winchester Deer Season XP',
+  '.308 Win 150 gr Federal Fusion',
+  '.308 Win 150 gr Federal American Eagle',
+  '.30-06 150 gr Federal Fusion',
+  '.30-06 180 gr Remington Core-Lokt',
+  '.270 Win 130 gr Federal Power-Shok',
+  '.243 Win 100 gr Remington Core-Lokt',
+  '6.5 Creedmoor 129 gr Hornady SST Superformance',
+  '6.5 Creedmoor 140 gr Federal Fusion',
+  '7mm-08 140 gr Federal Fusion',
+  '.300 Win Mag 180 gr Winchester Copper Impact',
+  '7.62x39 123 gr Federal Power-Shok',
+  '20 GA 250 gr Hornady SST (Shotgun)',
+  '12 GA 300 gr Hornady SST',
+  '5.56mm M193 55 gr Winchester Target & Practice',
+  '.223 Rem 55 gr Federal American Eagle',
+  '.223 Rem 62 gr Winchester USA',
+  '300 Blackout 200 gr Winchester Power-Point Subsonic',
+  '300 Blackout 220 gr Federal American Eagle Subsonic',
 ];
 
 export function normalizeBoxText(value) {
