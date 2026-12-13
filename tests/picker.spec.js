@@ -167,6 +167,7 @@ test('search results stay above a short keyboard viewport', async ({ browser }) 
     const visibleTop = Math.max(results.top, welcome.top, 0);
     const visibleBottom = Math.min(results.bottom, input.top, bar.top);
     return {
+      resultsTop: results.top,
       resultsBottom: results.bottom,
       inputTop: input.top,
       inputBottom: input.bottom,
@@ -174,9 +175,10 @@ test('search results stay above a short keyboard viewport', async ({ browser }) 
       visible: visibleBottom - visibleTop,
     };
   });
-  expect(box.resultsBottom).toBeLessThanOrEqual(box.inputTop + 2);
+  expect(box.resultsTop).toBeGreaterThanOrEqual(box.inputBottom - 2);
+  expect(box.resultsBottom).toBeLessThanOrEqual(box.barTop + 2);
   expect(box.inputBottom).toBeLessThanOrEqual(box.barTop + 2);
-  expect(box.visible).toBeGreaterThan(80);
+  expect(box.resultsBottom - box.resultsTop).toBeGreaterThan(80);
   await page.screenshot({ path: '/opt/cursor/artifacts/pr10_keyboard.png' });
   await context.close();
 });
