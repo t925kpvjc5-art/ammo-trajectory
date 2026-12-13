@@ -27,7 +27,7 @@ export default defineConfig({
     reuseExistingServer: true,
   },
   projects: [
-    { name: 'unit', testMatch: ['**/unit.spec.js', '**/scan.spec.js', '**/hold.spec.js', '**/picker.spec.js', '**/live.spec.js'] },
+    { name: 'unit', testMatch: ['**/unit.spec.js', '**/scan.spec.js', '**/hold.spec.js', '**/picker.spec.js', '**/live.spec.js', '**/home.spec.js'] },
     { name: 'webkit', testMatch: ['**/webkit.spec.js', '**/shots.spec.js'] },
   ],
 });
