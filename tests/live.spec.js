@@ -210,6 +210,37 @@ test('swiping a favorite reveals the trash can and only forgets that slot', asyn
   await expect(page.locator('#ammoFavs [data-ammo="copper"]')).toBeVisible();
 });
 
+test('a touch drag that passes the open threshold stays open after pointercancel', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('[data-target="deer"]').click();
+  const row = page.locator('.ammo-row', { hasText: 'Copper Impact' });
+  await expect(row).toHaveCSS('touch-action', 'pan-y');
+  const swipe = (distance) => row.evaluate((el, distance) => {
+    const card = el.querySelector('[data-ammo]');
+    const box = card.getBoundingClientRect();
+    const y = box.top + box.height / 2;
+    const start = box.right - 24;
+    const fire = (type, x) => card.dispatchEvent(new PointerEvent(type, {
+      bubbles: true,
+      cancelable: true,
+      pointerId: 7,
+      pointerType: 'touch',
+      clientX: x,
+      clientY: y,
+      isPrimary: true,
+    }));
+    fire('pointerdown', start);
+    fire('pointermove', start - Math.min(16, distance));
+    if (distance > 16) fire('pointermove', start - distance);
+    fire('pointercancel', start - distance);
+  }, distance);
+  await swipe(12);
+  await expect(row).not.toHaveClass(/open/);
+  await swipe(80);
+  await expect(row).toHaveClass(/open/);
+  await expect(row.locator('.fav-trash')).toBeVisible();
+});
+
 test('edit still opens after a dropdown pick and after a favorite', async ({ page }) => {
   await page.goto('/');
   await page.locator('[data-target="deer"]').click();
