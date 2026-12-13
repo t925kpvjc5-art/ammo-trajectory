@@ -101,7 +101,7 @@ test('the ammo picker lists, filters, remembers, and edits loads', async ({ page
 test('the top buttons follow the three highest selection counts', async ({ page }) => {
   await page.goto('/');
   await page.locator('[data-target="deer"]').click();
-  await expect(page.locator('#ammoFavs button')).toHaveText([
+  await expect(page.locator('#ammoFavs [data-ammo]')).toHaveText([
     '.308 Win 150 gr Winchester Copper Impact',
     '5.56mm M193 55 gr Winchester Target & Practice',
     '.308 Win 150 gr Winchester Deer Season XP',
