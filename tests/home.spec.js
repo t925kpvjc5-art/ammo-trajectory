@@ -136,6 +136,99 @@ test('edit still works from the dropdown, from Recents, and from search', async 
   await expect(page.locator('#infoLine')).toContainText('300 Blackout 220 gr Federal American Eagle Subsonic');
 });
 
+async function mockVisualViewport(page) {
+  await page.addInitScript(() => {
+    const listeners = { resize: new Set(), scroll: new Set() };
+    let height = window.innerHeight;
+    let offsetTop = 0;
+    const fake = {
+      get offsetTop() { return offsetTop; },
+      get offsetLeft() { return 0; },
+      get height() { return height; },
+      get width() { return window.innerWidth; },
+      get pageTop() { return offsetTop; },
+      get pageLeft() { return 0; },
+      get scale() { return 1; },
+      addEventListener(type, fn) { (listeners[type] || (listeners[type] = new Set())).add(fn); },
+      removeEventListener(type, fn) { listeners[type] && listeners[type].delete(fn); },
+    };
+    Object.defineProperty(window, 'visualViewport', { configurable: true, get: () => fake });
+    window.__setVV = (next, top = 0) => {
+      height = next;
+      offsetTop = top;
+      for (const fn of listeners.resize) fn(new Event('resize'));
+    };
+    window.__vvCount = () => (listeners.resize ? listeners.resize.size : 0) + (listeners.scroll ? listeners.scroll.size : 0);
+  });
+}
+
+test('the dropdown stays inside the visual viewport when the keyboard shrinks it', async ({ browser }) => {
+  const context = await phoneContext(browser, 390, 844);
+  const page = await context.newPage();
+  await mockVisualViewport(page);
+  await page.goto('/');
+  await page.locator('[data-target="deer"]').click();
+  await page.locator('#ammoSearch').click();
+  await page.locator('#ammoSearch').fill('308');
+  await page.evaluate(() => window.__setVV(500));
+  const box = await page.evaluate(() => {
+    const results = document.getElementById('ammoResults');
+    const rect = results.getBoundingClientRect();
+    const input = document.getElementById('ammoSearch').getBoundingClientRect();
+    const vv = window.visualViewport.height;
+    const full = [...results.querySelectorAll('button')].filter((el) => {
+      const row = el.getBoundingClientRect();
+      return row.height > 30 && row.top >= rect.top - 1 && row.bottom <= rect.bottom + 1 && row.bottom <= vv + 1;
+    }).length;
+    const style = getComputedStyle(results);
+    return {
+      top: rect.top,
+      bottom: rect.bottom,
+      inputBottom: input.bottom,
+      vv,
+      full,
+      scroll: results.scrollTop,
+      position: style.position,
+      z: Number(style.zIndex),
+      shadow: style.boxShadow,
+    };
+  });
+  expect(box.position).toBe('fixed');
+  expect(box.z).toBeGreaterThan(1);
+  expect(box.shadow).not.toBe('none');
+  expect(box.top).toBeGreaterThanOrEqual(box.inputBottom - 2);
+  expect(box.bottom).toBeLessThanOrEqual(box.vv + 1);
+  expect(box.full).toBeGreaterThanOrEqual(3);
+  expect(box.scroll).toBe(0);
+  await page.locator('#ammoSearch').evaluate((el) => el.blur());
+  await expect(page.locator('#ammoResults')).toBeHidden();
+  expect(await page.evaluate(() => window.__vvCount())).toBe(0);
+  await context.close();
+});
+
+test('a touch tap selects a match and edit still opens', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('[data-target="deer"]').click();
+  await page.locator('#ammoSearch').click();
+  await page.locator('#ammoSearch').fill('Federal Fusion');
+  const button = page.locator('#ammoResults button', { hasText: '.308 Win 150 gr Federal Fusion' });
+  await button.dispatchEvent('touchstart', { bubbles: true, cancelable: true });
+  await button.dispatchEvent('pointerdown', {
+    bubbles: true,
+    cancelable: true,
+    pointerType: 'touch',
+    pointerId: 1,
+    isPrimary: true,
+  });
+  await button.dispatchEvent('click', { bubbles: true });
+  await expect(page.locator('#ammoSearch')).toHaveValue('.308 Win 150 gr Federal Fusion');
+  await expect(page.locator('#ammoResults')).toBeHidden();
+  await page.locator('#editBtn').click();
+  await expect(page.locator('#fName')).toHaveValue('.308 Win 150 gr Federal Fusion');
+  await expect(page.locator('#fVelocity')).toHaveValue('2820');
+  await expect(page.locator('#fBc')).toHaveValue('0.414');
+});
+
 test('the home hierarchy fits iPhone widths', async ({ browser }) => {
   for (const width of [393, 430, 402]) {
     const context = await phoneContext(browser, width, width === 402 ? 874 : 800);
@@ -153,11 +246,25 @@ test('the home hierarchy fits iPhone widths', async ({ browser }) => {
       await page.locator('body').click({ position: { x: 8, y: 8 } });
       await expect(page.locator('#ammoResults')).toBeHidden();
       await page.locator('.step', { hasText: 'Ammunition' }).scrollIntoViewIfNeeded();
-      await page.screenshot({ path: '/opt/cursor/artifacts/pr12_home.png' });
+      await page.screenshot({ path: '/opt/cursor/artifacts/pr13_home.png' });
       await page.locator('#ammoSearch').click();
       await page.locator('#ammoSearch').fill('blackout');
       await page.screenshot({ path: '/opt/cursor/artifacts/pr12_search.png' });
     }
     await context.close();
   }
+});
+
+test('keyboard and closed home screenshots at iPhone 17 Pro size', async ({ browser }) => {
+  const context = await phoneContext(browser, 402, 874);
+  const page = await context.newPage();
+  await mockVisualViewport(page);
+  await page.goto('/');
+  await page.locator('[data-target="deer"]').click();
+  await page.screenshot({ path: '/opt/cursor/artifacts/pr13_home.png' });
+  await page.locator('#ammoSearch').click();
+  await page.locator('#ammoSearch').fill('308');
+  await page.evaluate(() => window.__setVV(500));
+  await page.screenshot({ path: '/opt/cursor/artifacts/pr13_keyboard.png' });
+  await context.close();
 });
