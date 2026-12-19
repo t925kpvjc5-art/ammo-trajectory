@@ -177,6 +177,7 @@ test('search results stay above a short keyboard viewport', async ({ browser }) 
   });
   expect(box.resultsTop).toBeGreaterThanOrEqual(box.inputBottom - 2);
   expect(box.resultsBottom).toBeLessThanOrEqual(box.barTop + 2);
+  expect(box.inputTop).toBeGreaterThanOrEqual(0);
   expect(box.inputBottom).toBeLessThanOrEqual(box.barTop + 2);
   expect(box.resultsBottom - box.resultsTop).toBeGreaterThan(80);
   await page.screenshot({ path: '/opt/cursor/artifacts/pr10_keyboard.png' });

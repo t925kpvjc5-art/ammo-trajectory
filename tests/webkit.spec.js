@@ -59,7 +59,7 @@ for (const [name, width, height] of PHONES) {
     test('scan preview and manual form', async ({ page }) => {
       await installFakeCamera(page);
       await page.goto('/');
-      await page.locator('#addAmmo').click();
+      await page.locator('#tabAdd').click();
       await page.locator('#welcomeScan').click();
       await expect(page.locator('#camView')).toBeVisible();
       await expect(page.locator('#formView')).toBeHidden();
@@ -123,7 +123,7 @@ for (const [name, width, height] of PHONES) {
       await page.screenshot({ path: `${OUT}/${name}_preset_form.png`, fullPage: true });
 
       await page.locator('#formBack').click();
-      await page.locator('#addAmmo').click();
+      await page.locator('#tabAdd').click();
       await page.locator('#welcomeManual').click();
       await page.locator('#formGo').click();
       await expect(page.locator('#formError')).toContainText('Still needs input');

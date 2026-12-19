@@ -77,17 +77,17 @@ for (const [name, width, height, scale] of SIZES) {
     await textFits(page);
     await page.screenshot({ path: shot(`${name}_tab_home`) });
 
-    await page.locator('#addAmmo').click();
+    await page.locator('#tabAdd').click();
     await page.locator('#welcomeScan').click();
     await expect(page.locator('#camView')).toBeVisible();
-    await expect(page.locator('#tabHome')).toHaveAttribute('aria-current', 'page');
+    await expect(page.locator('#tabAdd')).toHaveAttribute('aria-current', 'page');
     await noOverflow(page);
     await tapTargets(page);
     await page.screenshot({ path: shot(`${name}_scan`) });
     await page.locator('#camCancel').click();
-    await expect(page.locator('#welcome')).toBeVisible();
+    await expect(page.locator('#welcomeScan')).toBeVisible();
 
-    await page.locator('#tabAdd').click();
+    await page.locator('#welcomeManual').click();
     await expect(page.locator('#formView')).toBeVisible();
     await expect(page.locator('#tabAdd')).toHaveAttribute('aria-current', 'page');
     await expect(page.locator('#fName')).toHaveValue('');

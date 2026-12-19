@@ -57,6 +57,7 @@ test('search sits under Ammunition and Recents is the smaller heading', async ({
   expect(layout.under).toBeLessThan(20);
   expect(layout.recentsAfter).toBeGreaterThan(8);
   expect(layout.favsAfter).toBeGreaterThanOrEqual(0);
+  expect(layout.recentsSize).toBeGreaterThanOrEqual(12);
   expect(layout.recentsSize).toBeLessThan(layout.stepSize);
 });
 
@@ -170,34 +171,40 @@ test('the dropdown stays inside the visual viewport when the keyboard shrinks it
   await page.locator('[data-target="deer"]').click();
   await page.locator('#ammoSearch').click();
   await page.locator('#ammoSearch').fill('308');
-  await page.evaluate(() => window.__setVV(500));
+  await page.evaluate(() => window.__setVV(500, 80));
   const box = await page.evaluate(() => {
     const results = document.getElementById('ammoResults');
     const rect = results.getBoundingClientRect();
     const input = document.getElementById('ammoSearch').getBoundingClientRect();
-    const vv = window.visualViewport.height;
+    const vv = window.visualViewport;
     const full = [...results.querySelectorAll('button')].filter((el) => {
       const row = el.getBoundingClientRect();
-      return row.height > 30 && row.top >= rect.top - 1 && row.bottom <= rect.bottom + 1 && row.bottom <= vv + 1;
+      return row.height > 30 && row.top >= rect.top - 1 && row.bottom <= rect.bottom + 1 && row.bottom <= vv.offsetTop + vv.height + 1;
     }).length;
     const style = getComputedStyle(results);
     return {
       top: rect.top,
       bottom: rect.bottom,
+      inputTop: input.top,
       inputBottom: input.bottom,
-      vv,
+      vvBottom: vv.offsetTop + vv.height,
+      offsetTop: vv.offsetTop,
       full,
       scroll: results.scrollTop,
       position: style.position,
       z: Number(style.zIndex),
       shadow: style.boxShadow,
+      parent: results.parentElement.id,
     };
   });
-  expect(box.position).toBe('fixed');
+  expect(box.position).toBe('absolute');
+  expect(box.parent).toBe('ammoPick');
+  expect(box.offsetTop).toBe(80);
   expect(box.z).toBeGreaterThan(1);
   expect(box.shadow).not.toBe('none');
-  expect(box.top).toBeGreaterThanOrEqual(box.inputBottom - 2);
-  expect(box.bottom).toBeLessThanOrEqual(box.vv + 1);
+  expect(box.top).toBeGreaterThanOrEqual(box.inputBottom - 1);
+  expect(box.inputBottom).toBeLessThanOrEqual(box.vvBottom + 1);
+  expect(box.bottom).toBeLessThanOrEqual(box.vvBottom + 1);
   expect(box.full).toBeGreaterThanOrEqual(3);
   expect(box.scroll).toBe(0);
   await page.locator('#ammoSearch').evaluate((el) => el.blur());
@@ -246,7 +253,7 @@ test('the home hierarchy fits iPhone widths', async ({ browser }) => {
       await page.locator('body').click({ position: { x: 8, y: 8 } });
       await expect(page.locator('#ammoResults')).toBeHidden();
       await page.locator('.step', { hasText: 'Ammunition' }).scrollIntoViewIfNeeded();
-      await page.screenshot({ path: '/opt/cursor/artifacts/pr13_home.png' });
+      await page.screenshot({ path: '/opt/cursor/artifacts/pr14_home_width.png' });
       await page.locator('#ammoSearch').click();
       await page.locator('#ammoSearch').fill('blackout');
       await page.screenshot({ path: '/opt/cursor/artifacts/pr12_search.png' });
@@ -261,10 +268,19 @@ test('keyboard and closed home screenshots at iPhone 17 Pro size', async ({ brow
   await mockVisualViewport(page);
   await page.goto('/');
   await page.locator('[data-target="deer"]').click();
-  await page.screenshot({ path: '/opt/cursor/artifacts/pr13_home.png' });
+  await expect(page.locator('#addAmmo')).toHaveCount(0);
+  await expect(page.locator('#editBtn')).toBeVisible();
+  await expect(page.locator('#goBtn')).toBeEnabled();
+  await page.screenshot({ path: '/opt/cursor/artifacts/pr14_home.png' });
   await page.locator('#ammoSearch').click();
   await page.locator('#ammoSearch').fill('308');
-  await page.evaluate(() => window.__setVV(500));
-  await page.screenshot({ path: '/opt/cursor/artifacts/pr13_keyboard.png' });
+  await page.evaluate(() => window.__setVV(500, 80));
+  const gap = await page.evaluate(() => {
+    const input = document.getElementById('ammoSearch').getBoundingClientRect();
+    const results = document.getElementById('ammoResults').getBoundingClientRect();
+    return results.top - input.bottom;
+  });
+  expect(gap).toBeGreaterThanOrEqual(4);
+  await page.screenshot({ path: '/opt/cursor/artifacts/pr14_keyboard.png' });
   await context.close();
 });

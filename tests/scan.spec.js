@@ -62,7 +62,7 @@ test('a photo is read on the page and prefills the load form', async ({ page }) 
   await page.goto('/');
   const early = await page.evaluate(() => performance.getEntriesByType('resource').map((entry) => entry.name).join(' '));
   expect(early).not.toMatch(/tesseract|tessdata/);
-  await page.locator('#addAmmo').click();
+  await page.locator('#tabAdd').click();
   await page.locator('#welcomeScan').click();
   await expect(page.locator('#camView')).toBeVisible();
 
@@ -84,7 +84,7 @@ test('a photo is read on the page and prefills the load form', async ({ page }) 
   console.log('SCAN_MS', first.ms);
 
   await page.locator('#formBack').click();
-  if (await page.locator('#welcomeScan').isHidden()) await page.locator('#addAmmo').click();
+  if (await page.locator('#welcomeScan').isHidden()) await page.locator('#tabAdd').click();
   await page.locator('#welcomeScan').click();
   await page.locator('#camFile').setInputFiles({
     name: 'partial.png',
@@ -97,7 +97,7 @@ test('a photo is read on the page and prefills the load form', async ({ page }) 
   await expect(page.locator('#formStatus')).toContainText('maker\'s website');
 
   await page.locator('#formBack').click();
-  if (await page.locator('#welcomeScan').isHidden()) await page.locator('#addAmmo').click();
+  if (await page.locator('#welcomeScan').isHidden()) await page.locator('#tabAdd').click();
   await page.locator('#welcomeScan').click();
   await page.locator('#camFile').setInputFiles({
     name: 'blank.png',
@@ -119,7 +119,7 @@ test('an offline phone tells you to enter the load by hand', async ({ page }) =>
   });
   await installFakeCamera(page);
   await page.goto('/');
-  await page.locator('#addAmmo').click();
+  await page.locator('#tabAdd').click();
   await page.locator('#welcomeScan').click();
   await page.locator('#camFile').setInputFiles({
     name: 'box.png',
