@@ -94,7 +94,7 @@ test('aim screen fits the phone viewports without scrolling', async ({ browser }
 test('Scan calls getUserMedia with the rear camera and stays off the form', async ({ page }) => {
   await installFakeCamera(page);
   await page.goto('/');
-  await page.locator('#addAmmo').click();
+  await page.locator('#tabAdd').click();
   await page.locator('#welcomeScan').click();
   await expect(page.locator('#camView')).toBeVisible();
   await expect(page.locator('#formView')).toBeHidden();
@@ -114,7 +114,7 @@ test('Scan calls getUserMedia with the rear camera and stays off the form', asyn
 test('manual entry does not open the camera', async ({ page }) => {
   await installFakeCamera(page);
   await page.goto('/');
-  await page.locator('#addAmmo').click();
+  await page.locator('#tabAdd').click();
   await page.locator('#welcomeManual').click();
   await expect(page.locator('#formView')).toBeVisible();
   await expect(page.locator('#camView')).toBeHidden();
@@ -128,7 +128,7 @@ test('manual entry does not open the camera', async ({ page }) => {
 test('a denied camera shows a short message and the manual path', async ({ page }) => {
   await installFakeCamera(page, { deny: true });
   await page.goto('/');
-  await page.locator('#addAmmo').click();
+  await page.locator('#tabAdd').click();
   await page.locator('#welcomeScan').click();
   await expect(page.locator('#camView')).toBeHidden();
   await expect(page.locator('#formView')).toBeHidden();
@@ -232,6 +232,9 @@ test('tabs open the right screen and keep wind, distance, and facing', async ({ 
   await expect(page.locator('#tabHome')).toHaveAttribute('aria-current', 'page');
   await expect(page.locator('[data-ammo="m193"]')).toHaveClass(/selected/);
   await page.locator('#tabAdd').click();
+  await expect(page.locator('#welcomeScan')).toBeVisible();
+  await expect(page.locator('#welcomeManual')).toBeVisible();
+  await page.locator('#welcomeManual').click();
   await expect(page.locator('#formView')).toBeVisible();
   await expect(page.locator('#tabAdd')).toHaveAttribute('aria-current', 'page');
   await expect(page.locator('#fName')).toHaveValue('');
@@ -242,7 +245,7 @@ test('tabs open the right screen and keep wind, distance, and facing', async ({ 
 test('deleting a custom load asks first', async ({ page }) => {
   await page.goto('/');
   await page.locator('[data-target="deer"]').click();
-  await page.locator('#addAmmo').click();
+  await page.locator('#tabAdd').click();
   await page.locator('#welcomeManual').click();
   await page.locator('#fName').fill('Test 150 gr');
   await page.locator('#fVelocity').fill('2700');
@@ -281,7 +284,7 @@ test('the load form shows only fields that fit', async ({ page }) => {
   });
   expect(order).toBe(true);
   await page.locator('#formBack').click();
-  await page.locator('#addAmmo').click();
+  await page.locator('#tabAdd').click();
   await page.locator('#welcomeManual').click();
   await page.locator('#formGo').click();
   await expect(page.locator('#formError')).toContainText('Still needs input');
@@ -297,6 +300,7 @@ test('the load form scrolls its last field clear on short phones', async ({ brow
     const page = await context.newPage();
     await page.goto('/');
     await page.locator('#tabAdd').click();
+    await page.locator('#welcomeManual').click();
     const form = page.locator('#formView');
     await expect(form).toBeVisible();
     const scrolling = await form.evaluate((el) => {
@@ -349,20 +353,17 @@ test('Home scrolls its last controls clear of the tab bar', async ({ browser }) 
     await welcome.evaluate((el) => { el.scrollTop = el.scrollHeight; });
     const placed = await page.evaluate(() => {
       const go = document.getElementById('goBtn').getBoundingClientRect();
-      const add = document.getElementById('addAmmo').getBoundingClientRect();
       const plus = document.querySelector('#tabAdd .plus').getBoundingClientRect();
       const welcomeBox = document.getElementById('welcome').getBoundingClientRect();
       return {
         goTop: go.top,
         goBottom: go.bottom,
-        addBottom: add.bottom,
         plusTop: plus.top,
         welcomeTop: welcomeBox.top,
       };
     });
     expect(placed.goTop).toBeGreaterThanOrEqual(placed.welcomeTop - 1);
     expect(placed.goBottom).toBeLessThanOrEqual(placed.plusTop + 1);
-    expect(placed.addBottom).toBeLessThanOrEqual(placed.plusTop + 1);
     await page.screenshot({ path: `/opt/cursor/artifacts/${name}_home_cleared.png` });
     await context.close();
   }
